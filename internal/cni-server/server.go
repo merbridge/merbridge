@@ -195,7 +195,7 @@ func getUnixSock(sockName string) (unixSock net.Listener, err error) {
 	os.Remove(sockName)
 	unix, err := net.Listen("unix", sockName)
 	if err != nil {
-		return unix, err
+		return nil, err
 	}
 	httpc := http.Client{
 		Transport: &http.Transport{
@@ -210,7 +210,8 @@ func getUnixSock(sockName string) (unixSock net.Listener, err error) {
 	_, err = httpc.Post("http://bpf-back-server"+FdServerTransferFdURL, "application/json", body)
 	if err != nil {
 		log.Errorf("transfer fd err: %v", err)
-		return unix, err
+		unix.Close()
+		return nil, err
 	}
 	return unix, nil
 }
@@ -221,6 +222,7 @@ func (s *server) transferFds() {
 		unixSock, err := getUnixSock(TransferFdSockName)
 		if err != nil {
 			log.Error(err)
+			return
 		}
 		s.wg.Add(1)
 		go func() {
@@ -250,6 +252,7 @@ func (s *server) transferFd(ln net.Listener) {
 		unixSock, err := getUnixSock(TransferFdSockName)
 		if err != nil {
 			log.Error(err)
+			return
 		}
 		s.wg.Add(1)
 		go func() {
