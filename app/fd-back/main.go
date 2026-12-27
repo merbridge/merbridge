@@ -155,7 +155,6 @@ func (s *Server) TransferFd(w http.ResponseWriter, req *http.Request) {
 			}
 			f := files[0]
 			tcpln, err := net.FileListener(f)
-			tcpln.Addr()
 			if err != nil {
 				log.Errorf("listening fd(%v) err: %v", f, err)
 				continue
